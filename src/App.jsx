@@ -23,20 +23,51 @@ function Section({ id, n, label, title, children }) {
 }
 
 function Nav() {
-  const [solid, setSolid] = useState(false), [open, setOpen] = useState(false), btn = useRef(null)
-  useEffect(() => { const f = () => setSolid(scrollY > 24); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  const [solid, setSolid] = useState(false), [open, setOpen] = useState(false), [active, setActive] = useState(''), btn = useRef(null)
+  useEffect(() => {
+    const ids = NAV.map(n => n.toLowerCase())
+    const onScroll = () => {
+      setSolid(scrollY > 24)
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 24) {
+        setActive(ids[ids.length - 1])
+        return
+      }
+      const threshold = Math.max(96, innerHeight * 0.35)
+      let current = ''
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= threshold) current = id
+      }
+      setActive(current)
+    }
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+    }
+  }, [])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; const k = e => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [open])
   return <header className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${solid || open ? 'bg-ink/85 backdrop-blur border-b border-line' : ''}`}>
     <nav aria-label="Primary" className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="#top" className="font-display text-xl" aria-label="Kashyap Sharma, back to top">KS<span className="text-ember">.</span></a>
       <ul className="hidden md:flex items-center gap-8 text-sm">
-        {NAV.map(n => <li key={n}><a className="link-u py-1" href={`#${n.toLowerCase()}`}>{n}</a></li>)}
+        {NAV.map(n => {
+          const id = n.toLowerCase()
+          const isActive = active === id
+          return <li key={n}><a className={`link-u py-1 ${isActive ? 'is-active' : ''}`} aria-current={isActive ? 'location' : undefined} href={`#${id}`}>{n}</a></li>
+        })}
         <li><a href={LINKS.resume} download className="border border-paper/30 hover:border-ember hover:text-ember transition px-4 py-1.5 rounded-full">Résumé</a></li></ul>
       <button ref={btn} className="md:hidden p-2" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
         <AnimatePresence mode="wait" initial={false}><motion.span key={open} initial={{ rotate: -80, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 80, opacity: 0 }} transition={{ duration: .15 }} className="block">{open ? <X /> : <Menu />}</motion.span></AnimatePresence></button>
     </nav>
     <AnimatePresence>{open && <motion.div id="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="md:hidden h-[calc(100vh-4rem)] px-6 pt-10">
-      <ul className="space-y-6 font-display text-4xl">{NAV.map((n, i) => <li key={n}><a autoFocus={i === 0} onClick={() => setOpen(false)} href={`#${n.toLowerCase()}`}>{n}</a></li>)}
+      <ul className="space-y-6 font-display text-4xl">{NAV.map((n, i) => {
+        const id = n.toLowerCase()
+        const isActive = active === id
+        return <li key={n}><a autoFocus={i === 0} onClick={() => setOpen(false)} className={`link-u inline-block py-1 ${isActive ? 'is-active' : ''}`} aria-current={isActive ? 'location' : undefined} href={`#${id}`}>{n}</a></li>
+      })}
         <li><a href={LINKS.resume} download className="text-ember">Résumé</a></li></ul></motion.div>}</AnimatePresence>
   </header>
 }

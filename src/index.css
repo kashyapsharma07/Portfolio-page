@@ -35,7 +35,8 @@ body::after {
     transition: background-size .3s
 }
 
-.link-u:hover {
+.link-u:hover,
+.link-u.is-active {
     background-size: 100% 1px
 }
 
