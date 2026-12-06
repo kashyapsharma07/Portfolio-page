@@ -42,4 +42,5 @@ export const skills = [
 export const timeline = [
   { t: 'AI for Manufacturing', o: 'Intel Corporation and Gujarat Technological University', d: 'Apr 2025 – Jul 2025', p: ['Completed a 16-week AI program', 'Developed a YOLOv8 CCTV safety compliance system', 'Worked with computer vision pipelines and deployment concepts'] },
   { t: 'PHP Developer Internship', o: 'Jemistry Info Solutions LLP', d: 'Jan 2026 – May 2026', p: ['Developed full-stack PHP 8 and MySQL applications', 'Implemented RBAC, JWT authorization, 2FA, password reset, REST APIs, AJAX, and automated backups', 'Contributed to resolving 10+ security vulnerabilities'] },
-  { t: 'Bachelor of Engineering, Computer Engineering', o: 'Gujarat Technological University', d: 'Sept 2022 – May 2026', p: ['CGPA: 8.50 / 10.00'] }]
+  { t: 'Bachelor of Engineering, Computer Engineering', o: 'Gujarat Technological University', d: 'Sept 2022 – May 2026', p: ['CGPA: 8.50 / 10.00'] },
+  { t: 'Freelancing', o: 'CKPCET, CKPCMC & CKPIPSR', d: 'June 2026 – Present', p: ['Built and deployed 3 institutional AI chatbots for CKPCET, CKPCMC, and CKPIPSR', 'Engineered RAG platforms with Flask, React 19, SSE streaming, and institute-specific knowledge bases', 'Implemented automated Gemini-to-Groq failover and voice input/output for admissions, fees, and academic queries'] }]
