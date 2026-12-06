@@ -6,6 +6,7 @@ import Scene3D from './Scene3D.jsx'
 import SpotlightCard from './SpotlightCard.jsx'
 import Preloader from './Preloader.jsx'
 import Network from './Network.jsx'
+import ParticlePortrait from './ParticlePortrait.jsx'
 import { LINKS, chapters, projects, skills, timeline } from './data.js'
 
 const NAV = ['About', 'Projects', 'Skills', 'Experience', 'Contact']
@@ -109,25 +110,47 @@ function ChapterStrip() {
   )
 }
 
-function Hero() {
+function Hero({ ready }) {
   const rm = useReducedMotion()
   const words = 'Building practical AI systems and reliable web products.'.split(' ')
   return <section id="top" aria-labelledby="hero-h" className="relative min-h-screen flex flex-col justify-center overflow-hidden">
     <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 50% at 70% 35%, rgba(255,77,46,.16), transparent 70%)' }} />
     <Network />
     <div className="relative max-w-6xl mx-auto px-6 pt-28 pb-16 w-full">
-      <p className="label mb-6 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ember" />Full-stack developer · AI engineer</p>
-      <h1 id="hero-h" className="font-display font-light text-5xl sm:text-7xl lg:text-8xl leading-[1.02] max-w-4xl">
-        {words.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom mr-[.25em]">
-          <motion.span className="inline-block" initial={rm ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: .8, delay: .15 + i * .07, ease: [.2, .7, .2, 1] }}>{w}</motion.span></span>)}</h1>
-      <p className="mt-8 max-w-xl text-lg text-paper/75">I’m Kashyap Sharma, a Computer Engineering graduate focused on full-stack applications, retrieval-augmented AI, computer vision, and secure backend systems.</p>
-      <div className="mt-10 flex flex-wrap gap-4">
-        <a href="#projects" className="bg-ember text-ink font-medium px-6 py-3 rounded-full hover:bg-paper transition">View projects</a>
-        <a href={LINKS.resume} download className="border border-paper/30 px-6 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex items-center gap-2"><Download size={16} />Download résumé</a></div>
-      <div className="mt-8 flex gap-6 text-sm text-mute">
-        <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.github} target="_blank" rel="noreferrer"><Github size={16} />GitHub</a>
-        <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} />LinkedIn</a>
-        <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={`mailto:${LINKS.email}`}><Mail size={16} />Email</a></div>
+      <div className="grid lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_340px] items-center gap-12 lg:gap-10">
+        <div>
+          <p className="label mb-6 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ember" />Full-stack developer · AI engineer</p>
+          <h1 id="hero-h" className="font-display font-light text-5xl sm:text-7xl lg:text-[4.5rem] xl:text-[5.25rem] leading-[1.02] max-w-3xl">
+            {words.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom mr-[.25em]">
+              <motion.span className="inline-block" initial={rm ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: .8, delay: .15 + i * .07, ease: [.2, .7, .2, 1] }}>{w}</motion.span></span>)}</h1>
+          <p className="mt-8 max-w-xl text-lg text-paper/75">I’m Kashyap Sharma, a Computer Engineering graduate focused on full-stack applications, retrieval-augmented AI, computer vision, and secure backend systems.</p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <a href="#projects" className="bg-ember text-ink font-medium px-6 py-3 rounded-full hover:bg-paper transition">View projects</a>
+            <a href={LINKS.resume} download className="border border-paper/30 px-6 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex items-center gap-2"><Download size={16} />Download résumé</a></div>
+          <div className="mt-8 flex gap-6 text-sm text-mute">
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.github} target="_blank" rel="noreferrer"><Github size={16} />GitHub</a>
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} />LinkedIn</a>
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={`mailto:${LINKS.email}`}><Mail size={16} />Email</a></div>
+        </div>
+        <motion.div
+          initial={rm ? false : { opacity: 0, y: 24, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: .8, delay: .35, ease: [.2, .7, .2, 1] }}
+          className="relative max-w-[320px] xl:max-w-[340px] w-full mx-auto lg:max-w-none"
+        >
+          <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-ember/10 blur-2xl" />
+          <SpotlightCard className="p-2.5">
+            <div className="relative overflow-hidden rounded-xl border border-line/80 bg-ink aspect-[4/5]">
+              <ParticlePortrait ready={ready} src="/profile_pic.jpeg" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+              <div className="pointer-events-none absolute bottom-2.5 inset-x-3 flex items-center justify-between text-[11px] font-mono text-paper/85">
+                <span>KASHYAP SHARMA</span>
+                <span className="h-2 w-2 rounded-full bg-ember shadow-[0_0_8px_#ff4d2e]" />
+              </div>
+            </div>
+          </SpotlightCard>
+        </motion.div>
+      </div>
       <ol className="mt-20 grid grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line md:hidden">
         {chapters.map((c, i) => <li key={c} className="bg-ink/90 p-5 hover:bg-[#161412] transition"><span className="label text-ember">0{i + 1}</span><p className="mt-3 font-display text-xl">{c}</p></li>)}</ol>
     </div></section>
@@ -578,7 +601,7 @@ export default function App() {
     </AnimatePresence>
     <a href="#about" className="sr-only focus:not-sr-only focus:fixed focus:z-[80] focus:top-3 focus:left-3 bg-paper text-ink px-4 py-2 rounded">Skip to content</a>
     <Scene3D />
-    <Nav /><main className="relative z-10"><Hero /><ChapterStrip /><About />
+    <Nav /><main className="relative z-10"><Hero ready={ready} /><ChapterStrip /><About />
       <Section id="projects" n="02" label="Selected work" title="Featured projects, built to be used.">
         <div className="space-y-10">{projects.map((p, i) => <ProjectCard key={p.title} p={p} i={i} />)}</div></Section>
       <Skills /><Experience /><Contact /></main>
