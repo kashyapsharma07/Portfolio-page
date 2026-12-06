@@ -17,10 +17,10 @@ function Reveal({ children, className = '', delay = 0 }) {
     viewport={{ once: true, margin: '-80px' }} transition={{ duration: .7, delay, ease: [.2, .7, .2, 1] }}>{children}</motion.div>
 }
 function Section({ id, n, label, title, children }) {
-  return <section id={id} aria-labelledby={id + '-h'} className="max-w-6xl mx-auto px-6 py-28 border-t border-line">
-    <Reveal><p className="label mb-6"><span className="text-ember">{n}</span> — {label}</p>
-      <h2 id={id + '-h'} className="font-display font-light text-4xl md:text-6xl leading-tight max-w-3xl">{title}</h2></Reveal>
-    <div className="mt-14">{children}</div></section>
+  return <section id={id} aria-labelledby={id + '-h'} className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 md:py-28 border-t border-line">
+    <Reveal><p className="label mb-4 sm:mb-6"><span className="text-ember">{n}</span> — {label}</p>
+      <h2 id={id + '-h'} className="font-display font-light text-3xl sm:text-4xl md:text-6xl leading-tight max-w-3xl">{title}</h2></Reveal>
+    <div className="mt-10 sm:mt-14">{children}</div></section>
 }
 
 function Nav() {
@@ -49,10 +49,22 @@ function Nav() {
       removeEventListener('resize', onScroll)
     }
   }, [])
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; const k = e => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [open])
-  return <header className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${solid || open ? 'bg-ink/85 backdrop-blur border-b border-line' : ''}`}>
-    <nav aria-label="Primary" className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#top" className="font-display text-xl" aria-label="Kashyap Sharma, back to top">KS<span className="text-ember">.</span></a>
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    const k = e => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }
+    addEventListener('keydown', k)
+    return () => {
+      document.body.style.overflow = ''
+      removeEventListener('keydown', k)
+    }
+  }, [open])
+  const closeMenu = () => {
+    document.body.style.overflow = ''
+    setOpen(false)
+  }
+  return <header className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${solid || open ? 'bg-ink/90 backdrop-blur border-b border-line' : ''}`}>
+    <nav aria-label="Primary" className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#top" onClick={closeMenu} className="font-display text-xl" aria-label="Kashyap Sharma, back to top">KS<span className="text-ember">.</span></a>
       <ul className="hidden md:flex items-center gap-8 text-sm">
         {NAV.map(n => {
           const id = n.toLowerCase()
@@ -60,39 +72,53 @@ function Nav() {
           return <li key={n}><a className={`link-u py-1 ${isActive ? 'is-active' : ''}`} aria-current={isActive ? 'location' : undefined} href={`#${id}`}>{n}</a></li>
         })}
         <li><a href={LINKS.resume} download className="border border-paper/30 hover:border-ember hover:text-ember transition px-4 py-1.5 rounded-full">Résumé</a></li></ul>
-      <button ref={btn} className="md:hidden p-2" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+      <button ref={btn} className="md:hidden p-2 -mr-2 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
         <AnimatePresence mode="wait" initial={false}><motion.span key={open} initial={{ rotate: -80, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 80, opacity: 0 }} transition={{ duration: .15 }} className="block">{open ? <X /> : <Menu />}</motion.span></AnimatePresence></button>
     </nav>
-    <AnimatePresence>{open && <motion.div id="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="md:hidden h-[calc(100vh-4rem)] px-6 pt-10">
-      <ul className="space-y-6 font-display text-4xl">{NAV.map((n, i) => {
+    <AnimatePresence>{open && <motion.div id="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="md:hidden h-[calc(100dvh-4rem)] overflow-y-auto bg-ink/95 backdrop-blur-md px-6 pt-8 pb-12">
+      <ul className="space-y-6 font-display text-3xl sm:text-4xl">{NAV.map((n, i) => {
         const id = n.toLowerCase()
         const isActive = active === id
-        return <li key={n}><a autoFocus={i === 0} onClick={() => setOpen(false)} className={`link-u inline-block py-1 ${isActive ? 'is-active' : ''}`} aria-current={isActive ? 'location' : undefined} href={`#${id}`}>{n}</a></li>
+        return <li key={n}><a autoFocus={i === 0} onClick={closeMenu} className={`link-u inline-block py-1 ${isActive ? 'is-active' : ''}`} aria-current={isActive ? 'location' : undefined} href={`#${id}`}>{n}</a></li>
       })}
-        <li><a href={LINKS.resume} download className="text-ember">Résumé</a></li></ul></motion.div>}</AnimatePresence>
+        <li><a href={LINKS.resume} download onClick={closeMenu} className="text-ember inline-block py-1">Résumé</a></li></ul></motion.div>}</AnimatePresence>
   </header>
 }
 
 function ChapterStrip() {
   const targetRef = useRef(null)
+  const viewportRef = useRef(null)
+  const stripRef = useRef(null)
+  const [maxShift, setMaxShift] = useState(0)
+
+  useEffect(() => {
+    const measure = () => {
+      if (!viewportRef.current || !stripRef.current) return
+      setMaxShift(Math.max(0, stripRef.current.scrollWidth - viewportRef.current.clientWidth))
+    }
+    measure()
+    addEventListener('resize', measure, { passive: true })
+    return () => removeEventListener('resize', measure)
+  }, [])
+
   const { scrollYProgress } = useScroll({
     target: targetRef,
     offset: ['start start', 'end end']
   })
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-60%'])
+  const x = useTransform(scrollYProgress, [0, 1], [0, -maxShift])
 
   return (
-    <div ref={targetRef} className="relative h-[240vh] hidden md:block">
-      <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
+    <div ref={targetRef} className="relative h-[220vh] hidden md:block">
+      <div ref={viewportRef} className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
         <div className="max-w-6xl mx-auto px-6 w-full mb-8">
           <p className="label flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ember" />Specialized Disciplines</p>
           <h2 className="font-display font-light text-3xl md:text-5xl mt-2">Core Areas of Focus</h2>
         </div>
-        <motion.div style={{ x }} className="flex gap-8 pl-6 max-w-6xl mx-auto w-full">
+        <motion.div ref={stripRef} style={{ x }} className="flex gap-6 md:gap-8 w-max pl-6 pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
           {chapters.map((c, i) => (
             <SpotlightCard
               key={c}
-              className="w-[320px] md:w-[420px] shrink-0 p-8"
+              className="w-[320px] md:w-[390px] lg:w-[420px] shrink-0 p-8"
             >
               <span className="font-display text-4xl text-ember font-light">0{i + 1}</span>
               <h3 className="mt-6 font-display text-2xl md:text-3xl text-paper">{c}</h3>
@@ -113,30 +139,30 @@ function ChapterStrip() {
 function Hero({ ready }) {
   const rm = useReducedMotion()
   const words = 'Building practical AI systems and reliable web products.'.split(' ')
-  return <section id="top" aria-labelledby="hero-h" className="relative min-h-screen flex flex-col justify-center overflow-hidden">
+  return <section id="top" aria-labelledby="hero-h" className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden">
     <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 50% at 70% 35%, rgba(255,77,46,.16), transparent 70%)' }} />
     <Network />
-    <div className="relative max-w-6xl mx-auto px-6 pt-28 pb-16 w-full">
-      <div className="grid lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_340px] items-center gap-12 lg:gap-10">
+    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-12 sm:pb-16 w-full">
+      <div className="grid lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_340px] items-center gap-10 lg:gap-10">
         <div>
-          <p className="label mb-6 flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ember" />Full-stack developer · AI engineer</p>
-          <h1 id="hero-h" className="font-display font-light text-5xl sm:text-7xl lg:text-[4.5rem] xl:text-[5.25rem] leading-[1.02] max-w-3xl">
+          <p className="label mb-4 sm:mb-6 flex items-center gap-2 text-xs sm:text-sm"><span className="h-2 w-2 rounded-full bg-ember shrink-0" />Full-stack developer · AI engineer</p>
+          <h1 id="hero-h" className="font-display font-light text-4xl sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5.25rem] leading-[1.04] lg:leading-[1.02] max-w-3xl">
             {words.map((w, i) => <span key={i} className="inline-block overflow-hidden align-bottom mr-[.25em]">
               <motion.span className="inline-block" initial={rm ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ duration: .8, delay: .15 + i * .07, ease: [.2, .7, .2, 1] }}>{w}</motion.span></span>)}</h1>
-          <p className="mt-8 max-w-xl text-lg text-paper/75">I’m Kashyap Sharma, a Computer Engineering graduate focused on full-stack applications, retrieval-augmented AI, computer vision, and secure backend systems.</p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a href="#projects" className="bg-ember text-ink font-medium px-6 py-3 rounded-full hover:bg-paper transition">View projects</a>
-            <a href={LINKS.resume} download className="border border-paper/30 px-6 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex items-center gap-2"><Download size={16} />Download résumé</a></div>
-          <div className="mt-8 flex gap-6 text-sm text-mute">
-            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.github} target="_blank" rel="noreferrer"><Github size={16} />GitHub</a>
-            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} />LinkedIn</a>
-            <a className="link-u hover:text-paper inline-flex gap-2 items-center" href={`mailto:${LINKS.email}`}><Mail size={16} />Email</a></div>
+          <p className="mt-6 sm:mt-8 max-w-xl text-base sm:text-lg text-paper/75 leading-relaxed">I’m Kashyap Sharma, a Computer Engineering graduate focused on full-stack applications, retrieval-augmented AI, computer vision, and secure backend systems.</p>
+          <div className="mt-8 sm:mt-10 flex flex-wrap gap-3 sm:gap-4">
+            <a href="#projects" className="bg-ember text-ink font-medium px-5 sm:px-6 py-3 rounded-full hover:bg-paper transition text-sm sm:text-base">View projects</a>
+            <a href={LINKS.resume} download className="border border-paper/30 px-5 sm:px-6 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex items-center gap-2 text-sm sm:text-base"><Download size={16} />Download résumé</a></div>
+          <div className="mt-7 sm:mt-8 flex flex-wrap gap-5 sm:gap-6 text-sm text-mute">
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center py-1" href={LINKS.github} target="_blank" rel="noreferrer"><Github size={16} />GitHub</a>
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center py-1" href={LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} />LinkedIn</a>
+            <a className="link-u hover:text-paper inline-flex gap-2 items-center py-1" href={`mailto:${LINKS.email}`}><Mail size={16} />Email</a></div>
         </div>
         <motion.div
           initial={rm ? false : { opacity: 0, y: 24, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: .8, delay: .35, ease: [.2, .7, .2, 1] }}
-          className="relative max-w-[320px] xl:max-w-[340px] w-full mx-auto lg:max-w-none"
+          className="relative max-w-[270px] sm:max-w-[320px] xl:max-w-[340px] w-full mx-auto lg:max-w-none"
         >
           <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-ember/10 blur-2xl" />
           <SpotlightCard className="p-2.5">
@@ -151,18 +177,18 @@ function Hero({ ready }) {
           </SpotlightCard>
         </motion.div>
       </div>
-      <ol className="mt-20 grid grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line md:hidden">
-        {chapters.map((c, i) => <li key={c} className="bg-ink/90 p-5 hover:bg-[#161412] transition"><span className="label text-ember">0{i + 1}</span><p className="mt-3 font-display text-xl">{c}</p></li>)}</ol>
+      <ol className="mt-12 sm:mt-16 grid grid-cols-2 gap-px bg-line border border-line md:hidden">
+        {chapters.map((c, i) => <li key={c} className="bg-ink/90 p-4 sm:p-5 hover:bg-[#161412] transition"><span className="label text-xs text-ember">0{i + 1}</span><p className="mt-2 font-display text-base sm:text-xl leading-snug">{c}</p></li>)}</ol>
     </div></section>
 }
 
 function About() {
   const hl = ['Computer Engineering, Gujarat Technological University', 'CGPA: 8.50 / 10.00', 'PHP Developer Intern at Jemistry Info Solutions LLP', 'Intel AI for Manufacturing program participant', 'Focused on AI systems, backend reliability, automation, and product-minded development']
   return <Section id="about" n="01" label="About" title="Engineering systems that are useful outside a demo.">
-    <div className="grid md:grid-cols-2 gap-12">
-      <Reveal><p className="text-lg text-paper/80 leading-relaxed">Kashyap combines practical web development with AI engineering. His work ranges from secure PHP and MySQL applications with role-based access control, JWT, and 2FA to full-stack RAG chatbots and real-time computer-vision safety systems.</p>
-        <p className="mt-8 inline-flex items-center gap-3 border border-line rounded-full px-4 py-2 text-sm"><span className="relative flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-ember animate-ping motion-reduce:animate-none opacity-60" /><span className="h-2 w-2 rounded-full bg-ember" /></span>Open to software engineering and AI development opportunities</p></Reveal>
-      <Reveal delay={.1}><ul className="divide-y divide-line border-y border-line">{hl.map(h => <li key={h} className="py-4 text-paper/85">{h}</li>)}</ul></Reveal></div></Section>
+    <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+      <Reveal><p className="text-base sm:text-lg text-paper/80 leading-relaxed">Kashyap combines practical web development with AI engineering. His work ranges from secure PHP and MySQL applications with role-based access control, JWT, and 2FA to full-stack RAG chatbots and real-time computer-vision safety systems.</p>
+        <p className="mt-6 sm:mt-8 inline-flex items-center gap-3 border border-line rounded-full px-4 py-2 text-xs sm:text-sm leading-snug"><span className="relative flex h-2 w-2 shrink-0"><span className="absolute inset-0 rounded-full bg-ember animate-ping motion-reduce:animate-none opacity-60" /><span className="h-2 w-2 rounded-full bg-ember" /></span><span>Open to software engineering and AI development opportunities</span></p></Reveal>
+      <Reveal delay={.1}><ul className="divide-y divide-line border-y border-line">{hl.map(h => <li key={h} className="py-3.5 sm:py-4 text-sm sm:text-base text-paper/85">{h}</li>)}</ul></Reveal></div></Section>
 }
 
 function RoverVisual({ box }) {
@@ -232,13 +258,13 @@ function RoverVisual({ box }) {
       />
 
       {/* Header Telemetry */}
-      <div className="relative z-20 flex items-center justify-between pb-2.5 border-b border-line/60">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line/60">
         <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-ember opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-ember" />
           </span>
-          <span className="text-[11px] font-mono tracking-wider text-paper/90 font-medium">
+          <span className="text-[10px] sm:text-[11px] font-mono tracking-wider text-paper/90 font-medium">
             SKELETAL_HARDWARE · TOP_VIEW
           </span>
         </div>
@@ -246,7 +272,7 @@ function RoverVisual({ box }) {
           type="button"
           onClick={() => setBlueprintMode(!blueprintMode)}
           aria-label="Toggle blueprint HUD filter"
-          className="text-[10px] font-mono px-2 py-0.5 rounded border border-line/80 bg-ink/70 hover:border-ember hover:text-ember transition flex items-center gap-1.5 text-mute"
+          className="text-[10px] font-mono px-2.5 py-1 rounded border border-line/80 bg-ink/70 hover:border-ember hover:text-ember transition flex items-center gap-1.5 text-mute shrink-0"
         >
           <span className={`h-1.5 w-1.5 rounded-full transition-colors ${blueprintMode ? 'bg-ember' : 'bg-mute'}`} />
           <span>{blueprintMode ? 'BLUEPRINT HUD' : 'HARDWARE PHOTO'}</span>
@@ -289,14 +315,14 @@ function RoverVisual({ box }) {
               key={pin.id}
               style={{ left: pin.x, top: pin.y }}
               className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
-              onMouseEnter={() => setActivePin(pin.id)}
-              onMouseLeave={() => setActivePin(null)}
-              onClick={() => setActivePin(activePin === pin.id ? null : pin.id)}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActivePin(pin.id) }}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setActivePin(null) }}
+              onClick={() => setActivePin(prev => prev === pin.id ? null : pin.id)}
             >
               <button
                 type="button"
                 aria-label={pin.title}
-                className="relative group/pin flex items-center justify-center p-1.5 cursor-pointer focus:outline-none"
+                className="relative group/pin flex items-center justify-center p-2.5 cursor-pointer focus:outline-none"
               >
                 <span className="absolute h-4 w-4 rounded-full bg-ember/35 animate-ping opacity-75" />
                 <span className={`relative h-2.5 w-2.5 rounded-full border border-ink shadow-[0_0_8px_#ff4d2e] transition-transform ${isHovered ? 'scale-125 bg-paper' : 'bg-ember'}`} />
@@ -304,7 +330,7 @@ function RoverVisual({ box }) {
 
               {/* Tooltip / Badge */}
               <div
-                className={`pointer-events-none absolute z-30 transition-all duration-200 ${pin.tooltipDir === 'bottom' ? 'top-full mt-2' : 'bottom-full mb-2'
+                className={`pointer-events-none absolute z-30 transition-all duration-200 ${pin.tooltipDir === 'bottom' ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
                   } ${pin.badgeAlign === 'left'
                     ? 'left-0'
                     : pin.badgeAlign === 'right'
@@ -313,10 +339,10 @@ function RoverVisual({ box }) {
                   } ${isHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
                   }`}
               >
-                <div className="bg-ink/95 border border-ember/60 px-2.5 py-1.5 rounded shadow-2xl text-left whitespace-nowrap backdrop-blur-md">
+                <div className="bg-ink/95 border border-ember/60 px-2.5 py-1.5 rounded shadow-2xl text-left w-max max-w-[175px] sm:max-w-none backdrop-blur-md">
                   <p className="text-[10px] font-mono font-semibold text-paper flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-ember" />
-                    {pin.title}
+                    <span className="h-1.5 w-1.5 rounded-full bg-ember shrink-0" />
+                    <span>{pin.title}</span>
                   </p>
                   <p className="text-[9px] font-mono text-mute">{pin.spec}</p>
                 </div>
@@ -341,7 +367,7 @@ function RoverVisual({ box }) {
 
 // Scroll-reactive interactive visual mockup
 function Visual({ kind, title, progress }) {
-  const box = 'rounded-xl border border-line bg-[#141210] p-6 h-full min-h-[260px] flex flex-col justify-between overflow-hidden relative'
+  const box = 'rounded-xl border border-line bg-[#141210] p-4 sm:p-6 h-full min-h-[240px] sm:min-h-[260px] flex flex-col justify-between overflow-hidden relative'
 
   // Scroll scrubbed values
   const chatLine1Width = useTransform(progress, [0.1, 0.35], ['0%', '75%'])
@@ -371,12 +397,12 @@ function Visual({ kind, title, progress }) {
           <motion.div style={{ width: chatLine3Width }} className="h-3.5 rounded bg-ember/70" />
         </div>
       </div>
-      <div className="mt-6 pt-4 border-t border-line flex items-center justify-between text-xs text-mute font-mono">
-        <span>Gemini 1.5</span>
-        <span className="flex-1 mx-3 border-t border-dashed border-line" />
-        <motion.span style={{ color: failoverColor }} className="px-2 py-0.5 rounded border border-line bg-ink">auto-failover</motion.span>
-        <span className="flex-1 mx-3 border-t border-dashed border-line" />
-        <span>Groq LLaMA-3</span>
+      <div className="mt-6 pt-4 border-t border-line flex items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-mute font-mono">
+        <span className="whitespace-nowrap">Gemini 1.5</span>
+        <span className="flex-1 mx-1 sm:mx-2 border-t border-dashed border-line" />
+        <motion.span style={{ color: failoverColor }} className="px-1.5 sm:px-2 py-0.5 rounded border border-line bg-ink whitespace-nowrap">auto-failover</motion.span>
+        <span className="flex-1 mx-1 sm:mx-2 border-t border-dashed border-line" />
+        <span className="whitespace-nowrap">Groq LLaMA-3</span>
       </div>
     </div>}
 
@@ -388,11 +414,11 @@ function Visual({ kind, title, progress }) {
       </div>
 
       <motion.div style={{ opacity: cctvOpacity }} className="relative z-10 h-44 w-full">
-        <motion.div style={{ scale: cctvBox1Scale }} className="absolute left-[16%] top-[18%] w-[32%] h-[60%] border-2 border-ember rounded">
-          <span className="absolute -top-5 left-0 text-[10px] bg-ember text-ink px-1.5 py-0.5 font-mono font-semibold">HELMET 0.94</span>
+        <motion.div style={{ scale: cctvBox1Scale }} className="absolute left-[10%] sm:left-[16%] top-[18%] w-[36%] sm:w-[32%] h-[60%] border-2 border-ember rounded">
+          <span className="absolute -top-5 left-0 text-[9px] sm:text-[10px] bg-ember text-ink px-1.5 py-0.5 font-mono font-semibold whitespace-nowrap">HELMET 0.94</span>
         </motion.div>
-        <motion.div style={{ scale: cctvBox2Scale }} className="absolute left-[58%] top-[26%] w-[28%] h-[55%] border-2 border-paper/70 rounded">
-          <span className="absolute -top-5 left-0 text-[10px] bg-paper text-ink px-1.5 py-0.5 font-mono font-semibold">VEST 0.91</span>
+        <motion.div style={{ scale: cctvBox2Scale }} className="absolute left-[56%] sm:left-[58%] top-[26%] w-[32%] sm:w-[28%] h-[55%] border-2 border-paper/70 rounded">
+          <span className="absolute -top-5 left-0 text-[9px] sm:text-[10px] bg-paper text-ink px-1.5 py-0.5 font-mono font-semibold whitespace-nowrap">VEST 0.91</span>
         </motion.div>
       </motion.div>
 
@@ -442,12 +468,12 @@ function ProjectCard({ p, i }) {
   return (
     <Reveal>
       <div ref={cardRef}>
-        <SpotlightCard className="p-6 md:p-10">
-          <article className="grid lg:grid-cols-2 gap-10">
+        <SpotlightCard className="p-5 sm:p-6 md:p-10">
+          <article className="grid lg:grid-cols-2 gap-7 lg:gap-10">
             <div className={i % 2 ? 'lg:order-2' : ''}><Visual kind={p.kind} title={p.title} progress={scrollYProgress} /></div>
             <div>
               <p className="label text-ember">{p.cat}</p>
-              <h3 className="font-display text-3xl md:text-4xl mt-3 leading-tight">{p.title}</h3>
+              <h3 className="font-display text-2xl sm:text-3xl md:text-4xl mt-2.5 sm:mt-3 leading-tight">{p.title}</h3>
               <p className="mt-4 text-paper/75 leading-relaxed">{p.desc}</p>
               <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
                 {p.tags.map(t => <li key={t} className="text-xs border border-line rounded-full px-3 py-1 text-mute bg-ink/40">{t}</li>)}
@@ -489,8 +515,8 @@ function ProjectCard({ p, i }) {
 
 function Skills() {
   return <Section id="skills" n="03" label="Capabilities" title="The tools behind the work.">
-    <dl className="border-t border-line">{skills.map(([k, v]) => <Reveal key={k}><div className="group grid md:grid-cols-[240px_1fr] gap-2 md:gap-10 py-6 border-b border-line hover:pl-3 transition-all duration-300">
-      <dt className="font-display text-2xl group-hover:text-ember transition">{k}</dt><dd className="text-paper/75">{v}</dd></div></Reveal>)}</dl></Section>
+    <dl className="border-t border-line">{skills.map(([k, v]) => <Reveal key={k}><div className="group grid md:grid-cols-[240px_1fr] gap-2 md:gap-10 py-5 sm:py-6 border-b border-line md:hover:pl-3 transition-all duration-300">
+      <dt className="font-display text-xl sm:text-2xl group-hover:text-ember transition">{k}</dt><dd className="text-sm sm:text-base text-paper/75 leading-relaxed">{v}</dd></div></Reveal>)}</dl></Section>
 }
 
 function TimelineItem({ item, index, total }) {
@@ -503,16 +529,16 @@ function TimelineItem({ item, index, total }) {
   const glow = useTransform(scrollYProgress, [0, 1], ['0 0 0px transparent', '0 0 14px #ff4d2e'])
 
   return (
-    <li ref={itemRef} className="pl-8 pb-12 last:pb-0 relative">
+    <li ref={itemRef} className="pl-6 sm:pl-8 pb-10 sm:pb-12 last:pb-0 relative">
       <motion.span
         style={{ scale, boxShadow: glow }}
         className="absolute -left-[5px] top-2.5 h-3 w-3 rounded-full bg-ember transition-colors"
       />
       <Reveal>
-        <p className="label">{item.d}</p>
-        <h3 className="font-display text-2xl md:text-3xl mt-1">{item.t}</h3>
-        <p className="text-mute">{item.o}</p>
-        <ul className="mt-4 space-y-1 text-paper/80 list-disc ml-5 marker:text-ember">
+        <p className="label text-xs sm:text-sm">{item.d}</p>
+        <h3 className="font-display text-xl sm:text-2xl md:text-3xl mt-1">{item.t}</h3>
+        <p className="text-sm sm:text-base text-mute">{item.o}</p>
+        <ul className="mt-3 sm:mt-4 space-y-1.5 text-sm sm:text-base text-paper/80 list-disc ml-5 marker:text-ember">
           {item.p.map(x => <li key={x}>{x}</li>)}
         </ul>
       </Reveal>
@@ -557,20 +583,20 @@ function Contact() {
     setErr(er); if (Object.keys(er).length) return
     location.href = `mailto:${LINKS.email}?subject=${encodeURIComponent('Portfolio message from ' + v.name)}&body=${encodeURIComponent(v.message + '\n\n' + v.email)}`
   }
-  const field = 'w-full bg-transparent border-b border-line focus:border-ember py-3 outline-none'
-  return <section id="contact" aria-labelledby="contact-h" className="max-w-6xl mx-auto px-6 py-28 border-t border-line">
-    <Reveal><h2 id="contact-h" className="font-display font-light text-5xl md:text-8xl leading-none">Let’s build something useful.</h2>
-      <p className="mt-8 max-w-xl text-lg text-paper/75">I’m interested in full-stack engineering, applied AI, backend systems, and opportunities where software can solve real operational problems.</p>
-      <div className="mt-10 flex flex-wrap gap-4">
-        <a href={`mailto:${LINKS.email}`} className="bg-ember text-ink font-medium px-6 py-3 rounded-full hover:bg-paper transition">{LINKS.email}</a>
+  const field = 'w-full bg-transparent border-b border-line focus:border-ember py-3 outline-none text-base'
+  return <section id="contact" aria-labelledby="contact-h" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 md:py-28 border-t border-line">
+    <Reveal><h2 id="contact-h" className="font-display font-light text-4xl sm:text-5xl md:text-8xl leading-[1.02]">Let’s build something useful.</h2>
+      <p className="mt-6 sm:mt-8 max-w-xl text-base sm:text-lg text-paper/75">I’m interested in full-stack engineering, applied AI, backend systems, and opportunities where software can solve real operational problems.</p>
+      <div className="mt-8 sm:mt-10 flex flex-wrap gap-3 sm:gap-4 text-sm sm:text-base">
+        <a href={`mailto:${LINKS.email}`} className="bg-ember text-ink font-medium px-5 sm:px-6 py-3 rounded-full hover:bg-paper transition max-w-full truncate">{LINKS.email}</a>
         <button onClick={copy} className="border border-paper/30 px-5 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex gap-2 items-center"><Copy size={16} />Copy email</button>
         <a href={LINKS.github} target="_blank" rel="noreferrer" className="border border-paper/30 px-5 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex gap-2 items-center"><Github size={16} />GitHub</a>
         <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="border border-paper/30 px-5 py-3 rounded-full hover:border-ember hover:text-ember transition inline-flex gap-2 items-center"><Linkedin size={16} />LinkedIn</a></div></Reveal>
-    <form onSubmit={submit} noValidate className="mt-16 grid md:grid-cols-2 gap-x-10 gap-y-6 max-w-3xl">
+    <form onSubmit={submit} noValidate className="mt-12 sm:mt-16 grid md:grid-cols-2 gap-x-10 gap-y-6 max-w-3xl">
       {[['name', 'Name', 'text'], ['email', 'Email', 'email']].map(([n, l, t]) => <div key={n}><label htmlFor={n} className="label">{l}</label><input id={n} name={n} type={t} className={field} aria-invalid={!!err[n]} aria-describedby={err[n] ? n + '-e' : undefined} />{err[n] && <p id={n + '-e'} role="alert" className="text-ember text-sm mt-1">{err[n]}</p>}</div>)}
       <div className="md:col-span-2"><label htmlFor="message" className="label">Message</label><textarea id="message" name="message" rows={4} className={field} aria-invalid={!!err.message} aria-describedby={err.message ? 'message-e' : undefined} />{err.message && <p id="message-e" role="alert" className="text-ember text-sm mt-1">{err.message}</p>}</div>
-      <button className="justify-self-start border border-paper/30 px-6 py-3 rounded-full hover:border-ember hover:text-ember transition">Send message</button></form>
-    <div aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">{toast && <div className="bg-paper text-ink px-5 py-3 rounded-full text-sm inline-flex gap-2 items-center"><Check size={16} />{toast}</div>}</div></section>
+      <button className="w-full sm:w-auto justify-self-stretch sm:justify-self-start border border-paper/30 px-6 py-3 rounded-full hover:border-ember hover:text-ember transition">Send message</button></form>
+    <div aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)]">{toast && <div className="bg-paper text-ink px-5 py-3 rounded-full text-sm inline-flex gap-2 items-center whitespace-nowrap"><Check size={16} />{toast}</div>}</div></section>
 }
 
 export default function App() {
@@ -605,7 +631,7 @@ export default function App() {
       <Section id="projects" n="02" label="Selected work" title="Featured projects, built to be used.">
         <div className="space-y-10">{projects.map((p, i) => <ProjectCard key={p.title} p={p} i={i} />)}</div></Section>
       <Skills /><Experience /><Contact /></main>
-    <footer className="relative z-10 border-t border-line"><div className="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row gap-6 justify-between text-sm text-mute">
+    <footer className="relative z-10 border-t border-line"><div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row gap-6 justify-between text-sm text-mute">
       <div><p className="text-paper font-display text-xl">Kashyap Sharma</p><p>Full-stack Developer · AI Engineer</p></div>
       <div className="flex gap-6 items-start"><a className="link-u hover:text-paper" href={LINKS.github}>GitHub</a><a className="link-u hover:text-paper" href={LINKS.linkedin}>LinkedIn</a><a className="link-u hover:text-paper" href={`mailto:${LINKS.email}`}>Email</a></div>
       <p>© {new Date().getFullYear()} · Designed and built by Kashyap Sharma</p></div></footer>

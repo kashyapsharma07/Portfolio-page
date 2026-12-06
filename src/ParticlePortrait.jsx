@@ -254,7 +254,7 @@ export default function ParticlePortrait({ ready = true, src = '/profile_pic.jpe
       ref={canvasRef}
       role="img"
       aria-label="Kashyap Sharma, Full-stack developer and AI engineer"
-      className="w-full h-full block select-none brightness-[0.94] contrast-[1.04] saturate-[0.9] group-hover:saturate-100 transition duration-500"
+      className="w-full h-full block select-none touch-pan-y brightness-[0.94] contrast-[1.04] saturate-[0.9] group-hover:saturate-100 transition duration-500"
     />
   )
 }

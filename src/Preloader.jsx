@@ -149,7 +149,7 @@ export default function Preloader({ onComplete }) {
             {progress < 10 ? `0${progress}` : progress}%
           </span>
         </div>
-        <span className="text-[11px] uppercase tracking-[0.2em] text-paper/40 h-4">
+        <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-paper/40 h-4 px-4 text-center">
           {status}
         </span>
       </div>

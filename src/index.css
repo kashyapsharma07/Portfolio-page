@@ -4,11 +4,13 @@
 
 html {
     scroll-behavior: smooth;
-    background: #0c0b0a
+    background: #0c0b0a;
+    overflow-x: clip
 }
 
 body {
-    @apply bg-ink text-paper font-sans antialiased
+    @apply bg-ink text-paper font-sans antialiased;
+    overflow-x: clip
 }
 
 body::after {
