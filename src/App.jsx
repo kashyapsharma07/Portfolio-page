@@ -97,8 +97,16 @@ function ChapterStrip() {
       setMaxShift(Math.max(0, stripRef.current.scrollWidth - viewportRef.current.clientWidth))
     }
     measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    if (ro && viewportRef.current && stripRef.current) {
+      ro.observe(viewportRef.current)
+      ro.observe(stripRef.current)
+    }
     addEventListener('resize', measure, { passive: true })
-    return () => removeEventListener('resize', measure)
+    return () => {
+      ro?.disconnect()
+      removeEventListener('resize', measure)
+    }
   }, [])
 
   const { scrollYProgress } = useScroll({
@@ -108,21 +116,21 @@ function ChapterStrip() {
   const x = useTransform(scrollYProgress, [0, 1], [0, -maxShift])
 
   return (
-    <div ref={targetRef} className="relative h-[220vh] hidden md:block">
-      <div ref={viewportRef} className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden">
-        <div className="max-w-6xl mx-auto px-6 w-full mb-8">
-          <p className="label flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ember" />Specialized Disciplines</p>
-          <h2 className="font-display font-light text-3xl md:text-5xl mt-2">Core Areas of Focus</h2>
+    <div ref={targetRef} className="relative h-[200vh] md:h-[220vh]">
+      <div ref={viewportRef} className="sticky top-0 h-[100dvh] flex flex-col justify-center overflow-hidden">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 w-full mb-6 sm:mb-8">
+          <p className="label flex items-center gap-2 text-xs sm:text-sm"><span className="h-2 w-2 rounded-full bg-ember shrink-0" />Specialized Disciplines</p>
+          <h2 className="font-display font-light text-2xl sm:text-3xl md:text-5xl mt-2">Core Areas of Focus</h2>
         </div>
-        <motion.div ref={stripRef} style={{ x }} className="flex gap-6 md:gap-8 w-max pl-6 pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
+        <motion.div ref={stripRef} style={{ x }} className="flex gap-4 sm:gap-6 md:gap-8 w-max pl-4 sm:pl-6 pr-6 sm:pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
           {chapters.map((c, i) => (
             <SpotlightCard
               key={c}
-              className="w-[320px] md:w-[390px] lg:w-[420px] shrink-0 p-8"
+              className="w-[270px] sm:w-[320px] md:w-[390px] lg:w-[420px] shrink-0 p-6 sm:p-8"
             >
-              <span className="font-display text-4xl text-ember font-light">0{i + 1}</span>
-              <h3 className="mt-6 font-display text-2xl md:text-3xl text-paper">{c}</h3>
-              <p className="mt-4 text-sm text-paper/70 leading-relaxed">
+              <span className="font-display text-3xl sm:text-4xl text-ember font-light">0{i + 1}</span>
+              <h3 className="mt-4 sm:mt-6 font-display text-xl sm:text-2xl md:text-3xl text-paper">{c}</h3>
+              <p className="mt-3 sm:mt-4 text-sm text-paper/70 leading-relaxed">
                 {i === 0 && 'Retrieval-augmented generation, multi-model failover architectures, structured streaming, and low-latency evaluation.'}
                 {i === 1 && 'Production web applications, role-based security, relational data design, and responsive client experiences.'}
                 {i === 2 && 'JWT authentication, 2FA workflows, scheduled background jobs, automated cloud backups, and hardened API endpoints.'}
@@ -177,8 +185,6 @@ function Hero({ ready }) {
           </SpotlightCard>
         </motion.div>
       </div>
-      <ol className="mt-12 sm:mt-16 grid grid-cols-2 gap-px bg-line border border-line md:hidden">
-        {chapters.map((c, i) => <li key={c} className="bg-ink/90 p-4 sm:p-5 hover:bg-[#161412] transition"><span className="label text-xs text-ember">0{i + 1}</span><p className="mt-2 font-display text-base sm:text-xl leading-snug">{c}</p></li>)}</ol>
     </div></section>
 }
 
